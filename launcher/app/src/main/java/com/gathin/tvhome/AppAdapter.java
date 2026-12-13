@@ -75,7 +75,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final String label;
         final ComponentName component;
         final String pkg;
-        final Drawable banner;
+        /** Not final: a card with live art (CardArt) swaps it in place. */
+        Drawable banner;
+        /** content://.../art for a card that declares live art, else null. */
+        android.net.Uri artUri;
         final Drawable icon;
         /** Text under the tile when it is focused in the grid: the label, plus the caption for a card. */
         final String name;
@@ -311,7 +314,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             // banner skips loading and decoding it.
             Drawable icon = banner == null ? ri.loadIcon(pm) : null;
             if (card != null) {
-                fresh.add(new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent));
+                Uri art = CardArt.uri(pm, component);
+                Drawable live = CardArt.load(ctx, art);
+                if (live != null) {
+                    banner = live;
+                    icon = null;
+                }
+                Entry e = new Entry(Entry.CARD, label, component, banner, icon, card.caption, card.accent);
+                e.artUri = art;
+                fresh.add(e);
             } else {
                 fresh.add(new Entry(label, component, banner, icon));
             }
@@ -348,6 +359,25 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         items.clear();
         items.addAll(fresh);
         notifyDataSetChanged();
+    }
+
+    /** The live-art URIs of the cards on Home (CardArt), for MainActivity to watch. */
+    List<Uri> cardArtUris() {
+        List<Uri> out = new ArrayList<>();
+        for (Entry e : items) if (e.artUri != null) out.add(e.artUri);
+        return out;
+    }
+
+    /** Reads the live art of the cards again and redraws the tiles whose picture is now there. */
+    void refreshCardArt() {
+        for (int i = 0; i < items.size(); i++) {
+            Entry e = items.get(i);
+            if (e.artUri == null) continue;
+            Drawable live = CardArt.load(ctx, e.artUri);
+            if (live == null) continue;
+            e.banner = live;
+            notifyItemChanged(i);
+        }
     }
 
     /** icon_tiles: the app's icon centred on a dark banner-shaped tile, for apps whose own banner crops badly. */

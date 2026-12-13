@@ -202,6 +202,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView raceKicker, raceHeadline, raceSessions, raceWhen;
     /** game_day: each team's next game from an add-on, rotating in the race panel; null when the key is off. */
     private GameDay gameDay;
+    /** Watches the live art of module cards (CardArt); a change while Home is away waits for onResume. */
+    private android.database.ContentObserver cardArtObserver;
+    private boolean cardArtStale;
     private View raceBar;
     private LinearLayout racePager;
     private long rotationStart;
@@ -1155,6 +1158,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             default:
                 break;
         }
+        if (cardArtStale) {
+            cardArtStale = false;
+            heroArtCache.clear();
+            heroArtKey = null;
+            adapter.refreshCardArt();
+        }
         if (openLiveTvAfterBoot()) return;
         updateGreeting();
         updatePanel();
@@ -1307,6 +1316,33 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         lastFocusedKey = returnKey;
         lastFocused = returnSlot;
         packageSequence = currentPackageSequence(packageSequence);
+        watchCardArt();
+    }
+
+    private void watchCardArt() {
+        if (cardArtObserver != null) getContentResolver().unregisterContentObserver(cardArtObserver);
+        cardArtObserver = null;
+        List<Uri> uris = adapter.cardArtUris();
+        if (uris.isEmpty()) return;
+        cardArtObserver = new android.database.ContentObserver(handler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                if (!resumed) {
+                    cardArtStale = true;
+                    return;
+                }
+                heroArtCache.clear();
+                heroArtKey = null;
+                adapter.refreshCardArt();
+            }
+        };
+        for (Uri u : uris) {
+            try {
+                getContentResolver().registerContentObserver(u, false, cardArtObserver);
+            } catch (RuntimeException ignored) {
+                // The provider went away: the card keeps the art it has.
+            }
+        }
     }
 
     /**
@@ -1438,6 +1474,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (cardArtObserver != null) getContentResolver().unregisterContentObserver(cardArtObserver);
         ViewTreeObserver tree = getWindow().getDecorView().getViewTreeObserver();
         if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);
         RemoteKeys.release(this);
