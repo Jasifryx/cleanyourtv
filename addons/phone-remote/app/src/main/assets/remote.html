@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Remote">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>TV Remote</title>
+<style>
+  :root { --bg:#0b1020; --card:#151c33; --line:#26304f; --text:#eef1fa; --muted:#94a0c0; --accent:#5b7cff; --warn:#ff8a7a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; background:var(--bg); color:var(--text);
+    font:16px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding: calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 80px); max-width:520px; margin:0 auto; }
+  h1 { font-size:20px; margin:0 0 12px; font-weight:650; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:22px 2px 8px; font-weight:600; }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+  .grid.three { grid-template-columns:repeat(3, 1fr); }
+  button { appearance:none; border:1px solid var(--line); background:var(--card); color:var(--text);
+    border-radius:14px; padding:16px 10px; font:inherit; font-weight:600; min-height:56px; cursor:pointer;
+    touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+  button:active { transform:scale(.97); background:#1e2847; }
+  button.accent { background:var(--accent); border-color:var(--accent); }
+  button.busy { opacity:.55; }
+  .pad { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; max-width:300px; margin:0 auto; }
+  .pad button { min-height:72px; font-size:22px; border-radius:18px; }
+  .pad .ok { border-radius:50%; aspect-ratio:1; background:var(--accent); border-color:var(--accent); font-size:17px; }
+  details summary { color:var(--muted); margin:12px 2px 8px; cursor:pointer; }
+  #toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translateX(-50%);
+    background:#222c4d; border:1px solid var(--line); padding:10px 16px; border-radius:999px; font-size:14px;
+    opacity:0; transition:opacity .2s; pointer-events:none; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+  #toast.show { opacity:1; }
+  #toast.bad { color:var(--warn); }
+</style>
+</head>
+<body>
+<h1>TV Remote</h1>
+
+<h2>Apps</h2>
+<div class="grid" id="apps"><button disabled>Loading…</button></div>
+<details id="moreWrap" hidden><summary>More apps</summary><div class="grid" id="more"></div></details>
+
+<h2>Display</h2>
+<div class="grid">
+  <button data-api="input?hdmi=1">TV (HDMI 1)</button>
+  <button data-api="input?hdmi=2">PC (HDMI 2)</button>
+  <button data-api="night?on=1">🌙 Night</button>
+  <button data-api="night?on=0">☀️ Day</button>
+</div>
+<div class="grid three" style="margin-top:10px">
+  <button data-api="vol?d=down">Vol −</button>
+  <button data-api="vol?d=mute">Mute</button>
+  <button data-api="vol?d=up">Vol +</button>
+</div>
+
+<h2>Remote</h2>
+<div class="pad">
+  <span></span><button data-api="key?k=up" data-quiet aria-label="Up">▲</button><span></span>
+  <button data-api="key?k=left" data-quiet aria-label="Left">◀</button>
+  <button class="ok" data-api="key?k=ok" data-quiet>OK</button>
+  <button data-api="key?k=right" data-quiet aria-label="Right">▶</button>
+  <span></span><button data-api="key?k=down" data-quiet aria-label="Down">▼</button><span></span>
+</div>
+<div class="grid three" style="margin-top:12px">
+  <button data-api="key?k=back" data-quiet>Back</button>
+  <button data-api="key?k=home" data-quiet>Home</button>
+  <button data-api="key?k=playpause" data-quiet>⏯</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg, bad) {
+  if (!msg) return;
+  toastEl.textContent = msg;
+  toastEl.className = 'show' + (bad ? ' bad' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.className = '', 2200);
+}
+
+async function call(path, btn, quiet) {
+  if (btn) btn.classList.add('busy');
+  try {
+    const r = await fetch('api/' + path, { method: 'POST', cache: 'no-store' });
+    const j = await r.json();
+    if (!j.ok) toast(j.msg || 'Did not work', true);
+    else if (!quiet) toast(j.msg);
+    if (navigator.vibrate) navigator.vibrate(12);
+  } catch (e) {
+    toast('Cannot reach the TV (on home Wi-Fi?)', true);
+  } finally {
+    if (btn) btn.classList.remove('busy');
+  }
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-api]');
+  if (b) call(b.dataset.api, b, b.hasAttribute('data-quiet'));
+});
+
+function appButton(a) {
+  const b = document.createElement('button');
+  b.textContent = a.label;
+  if (a.pin >= 0) b.className = 'accent';
+  b.dataset.api = 'launch?pkg=' + encodeURIComponent(a.pkg);
+  return b;
+}
+
+async function loadApps() {
+  try {
+    const r = await fetch('api/apps', { cache: 'no-store' });
+    const apps = await r.json();
+    const top = document.getElementById('apps'), more = document.getElementById('more');
+    top.innerHTML = ''; more.innerHTML = '';
+    for (const a of apps) (a.pin >= 0 ? top : more).appendChild(appButton(a));
+    document.getElementById('moreWrap').hidden = !more.children.length;
+  } catch (e) {
+    document.getElementById('apps').innerHTML = '<button disabled>Cannot reach the TV</button>';
+  }
+}
+loadApps();
+</script>
+</body>
+</html>

@@ -4,6 +4,11 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Lets an add-on signed with the same key (the Phone Remote) switch night or day now. -->
+    <permission
+        android:name="io.github.jasifryx.nightmode.permission.CONTROL"
+        android:protectionLevel="signature" />
+
     <!-- Talks to the display on the local network (LG RS-232C commands over TCP). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- One foreground service watches the clock and the screen turning on. -->
@@ -48,6 +53,15 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".NowReceiver"
+            android:exported="true"
+            android:permission="io.github.jasifryx.nightmode.permission.CONTROL">
+            <intent-filter>
+                <action android:name="io.github.jasifryx.nightmode.NOW" />
             </intent-filter>
         </receiver>
     </application>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phone Remote</string>
+    <string name="a11y_description">Serves a private page on your home network that opens apps, switches the display input and night mode, and sends the d-pad, Back and Home from your phone.</string>
+</resources>

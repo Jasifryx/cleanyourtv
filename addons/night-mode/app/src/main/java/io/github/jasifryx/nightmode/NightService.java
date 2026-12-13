@@ -118,6 +118,14 @@ public class NightService extends Service {
         if (apply(c, night)) p.edit().putString(Prefs.APPLIED, want).apply();
     }
 
+    /** "night" or "day": what the schedule wants at this minute. */
+    static String scheduled(Context c) {
+        SharedPreferences p = Prefs.of(c);
+        Calendar now = Calendar.getInstance();
+        int minute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        return Prefs.isNight(minute, Prefs.nightStart(p), Prefs.dayStart(p)) ? "night" : "day";
+    }
+
     /** Sends the picture mode (when one is saved) and the volume. Runs on a worker thread. */
     static boolean apply(Context c, boolean night) {
         SharedPreferences p = Prefs.of(c);

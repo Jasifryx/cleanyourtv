@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16:9 banner: a phone with a d-pad next to a screen. Own art. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#0B1020" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#1A2340" android:pathData="M120,40h160v90h-160z" />
+    <path android:fillColor="#5B7CFF" android:pathData="M50,40h50v100h-50z" />
+    <path android:fillColor="#0B1020" android:pathData="M55,48h40v84h-40z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M75,74a16,16 0 1 0 0.01,0zM75,82a8,8 0 1 1 -0.01,0z" />
+</vector>
