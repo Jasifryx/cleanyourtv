@@ -2899,6 +2899,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             bar.setColor(t.colour);
             raceBar.setBackground(bar);
             raceKicker.setText(t.topLine);
+            if (t.startMs == 0) {
+                // A status line (start_ms 0, e.g. the Weather add-on): top_line over word, no countdown or time.
+                raceHeadline.setText(t.word);
+                raceWhen.setVisibility(View.GONE);
+                // The cinematic shelf fills the left under the clock, so the line moves to the right there.
+                if (cinematic) {
+                    FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) racePanel.getLayoutParams();
+                    lp.gravity = Gravity.TOP | Gravity.END;
+                    lp.setMarginEnd(Math.round(60 * getResources().getDisplayMetrics().density));
+                    racePanel.setLayoutParams(lp);
+                }
+                setRaceBarHeight(ViewGroup.LayoutParams.MATCH_PARENT);
+                raceSessions.setVisibility(View.GONE);
+                racePanel.setVisibility(View.VISIBLE);
+                showPager(turns.size(), on);
+                if (turns.size() > 1 && !stopped) handler.postDelayed(turnTick, GameDay.delayToNextTurn(since, seconds));
+                return;
+            }
             if (GameDay.live(t, now)) {
                 SpannableString live = new SpannableString("\u25CF  " + getString(R.string.game_live));
                 live.setSpan(new ForegroundColorSpan(RACE_RED), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

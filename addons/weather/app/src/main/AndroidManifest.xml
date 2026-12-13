@@ -30,5 +30,9 @@
             </intent-filter>
             <meta-data android:name="com.gathin.tvhome.card" android:resource="@xml/module_card" />
         </activity>
+        <!-- Clean Your TV Home line (game_day slot, docs/modules.md): "City · 3°" over "Cloudy". -->
+        <meta-data android:name="com.gathin.tvhome.games" android:value="io.github.sumyabazar1.weather.home" />
+        <provider android:name=".HomeLineProvider" android:authorities="io.github.sumyabazar1.weather.home"
+            android:exported="true" />
     </application>
 </manifest>
