@@ -27,7 +27,8 @@ the theme folders in use live outside the repo on the owner's PC (`A:\TV\`).
 - `stock_home_redirect`: `com.google.android.apps.tv.launcherx` (the Home button reaches this launcher).
 - `app_keys`: `KEYCODE_BUTTON_3` (YouTube) TizenTube, `KEYCODE_BUTTON_4` (Netflix) Nuvio,
   `double:KEYCODE_BUTTON_3` Spotify. `double:` is this fork's addition (HomeKeyService, 350 ms).
-- `game_day`: `io.github.sumyabazar1.weather` (the weather line on Home).
+- `game_day`: `io.github.sumyabazar1.weather` (the Home line: now playing, then the weather). Its `MediaWatcher`
+  notification listener is enabled with `cmd notification allow_listener`; re-run that after a reinstall.
 - `app_library`, `library_button`, `show_library_pill`: on. The owner arranges the dock on the TV: leave it.
 
 ### Add something to Home
@@ -35,7 +36,7 @@ the theme folders in use live outside the repo on the owner's PC (`A:\TV\`).
 - A tile: an add-on with a module card (`docs/modules.md`).
 - A live line of text: publish rows through the `game_day` slot (`docs/modules.md`, "Game Day"). In this fork a
   row with `start_ms` 0 is a status line, `top_line` over `word`, no countdown; `end_ms` expires it. The
-  Weather add-on's `HomeLineProvider` is the example to copy. Only one package can hold `game_day`.
+  Weather add-on's `HomeLineProvider` is the example to copy. Only one package can hold `game_day`, so add new lines as rows in the Weather add-on's provider.
 
 ### Never
 

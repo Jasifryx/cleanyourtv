@@ -1,11 +1,16 @@
 package io.github.sumyabazar1.weather;
 
+import android.content.ComponentName;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.MatrixCursor;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
 import android.net.Uri;
 
 /**
@@ -30,12 +35,33 @@ public final class HomeLineProvider extends ContentProvider {
         long at = line.getLong("at", 0), now = System.currentTimeMillis();
         if (now - at > FRESH_MS) refresh(ctx);
         MatrixCursor c = new MatrixCursor(COLUMNS);
+        addNowPlaying(ctx, c, now);
         String top = line.getString("top", "");
         if (!top.isEmpty() && now < at + KEEP_MS) {
             c.addRow(new Object[] {top, line.getString("word", ""), 0L, at + KEEP_MS, 0xFF5AB4F0, "weather", 30});
         }
         c.setNotificationUri(ctx.getContentResolver(), URI);
         return c;
+    }
+
+    /** The track a player is playing now, first, so the line opens on it; nothing while paused or stopped. */
+    private static void addNowPlaying(Context ctx, MatrixCursor c, long now) {
+        try {
+            MediaSessionManager msm = ctx.getSystemService(MediaSessionManager.class);
+            for (MediaController mc : msm.getActiveSessions(new ComponentName(ctx, MediaWatcher.class))) {
+                PlaybackState st = mc.getPlaybackState();
+                MediaMetadata md = mc.getMetadata();
+                if (st == null || st.getState() != PlaybackState.STATE_PLAYING || md == null) continue;
+                String title = md.getString(MediaMetadata.METADATA_KEY_TITLE);
+                String artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                if (title == null || title.isEmpty()) continue;
+                String top = artist == null || artist.isEmpty() ? "Now playing" : "Now playing · " + artist;
+                c.addRow(new Object[] {top, title, 0L, now + 10 * 60_000L, 0xFF1ED760, "music", 30});
+                return;
+            }
+        } catch (SecurityException listenerOff) {
+            // The notification listener is not enabled: weather only.
+        }
     }
 
     /** One fetch at a time, off the caller's thread, for the city chosen in the app. */
