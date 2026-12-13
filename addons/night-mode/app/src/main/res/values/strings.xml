@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Night Mode</string>
+    <string name="channel_name">Night mode schedule</string>
+    <string name="notification_text">Switches the display to night settings in the evening and back in the morning.</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 16:9 banner: a screen with a crescent moon and a low volume bar. Own art. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#0B1020" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#1A2340" android:pathData="M60,30h200v110h-200z" />
+    <path android:fillColor="#5B7CFF" android:pathData="M140,150h40v8h-40z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M170,55a30,30 0 1 0 26,47a24,24 0 1 1 -26,-47z" />
+    <path android:fillColor="#5B7CFF" android:pathData="M80,120h12v8h-12zM96,116h12v12h-12z" />
+    <path android:fillColor="#3A4654" android:pathData="M112,112h12v16h-12zM128,108h12v20h-12z" />
+</vector>
