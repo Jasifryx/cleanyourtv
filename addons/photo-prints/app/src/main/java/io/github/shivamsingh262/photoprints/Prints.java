@@ -80,6 +80,7 @@ final class Prints {
     /** {@code root} is R.layout.prints, already inflated. */
     Prints(Context context, View root) {
         this.context = context;
+        AlbumSync.run(context, null);
         density = context.getResources().getDisplayMetrics().density;
         screenW = context.getResources().getDisplayMetrics().widthPixels;
         sky = root.findViewById(R.id.sky);

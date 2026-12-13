@@ -38,6 +38,11 @@ the theme folders in use live outside the repo on the owner's PC (`A:\TV\`).
   row with `start_ms` 0 is a status line, `top_line` over `word`, no countdown; `end_ms` expires it. The
   Weather add-on's `HomeLineProvider` is the example to copy. Only one package can hold `game_day`, so add new lines as rows in the Weather add-on's provider.
 
+### Photo Prints album
+
+- This fork's Photo Prints syncs a Google Photos shared-album link once a day (`AlbumSync`, reads the public page).
+  Set the link over ADB with `am start ... SlideshowActivity --es album <link>`; never commit the link.
+
 ### Never
 
 - Disable `com.google.android.apps.tv.launcherx`, `com.google.android.tungsten.setupwraith` or

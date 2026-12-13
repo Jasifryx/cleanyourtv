@@ -16,6 +16,7 @@ public class SlideshowActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        AlbumSync.run(this, getIntent().getStringExtra("album"));
         setContentView(R.layout.prints);
         prints = new Prints(this, getWindow().getDecorView());
     }
