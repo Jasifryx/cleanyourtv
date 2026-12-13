@@ -86,6 +86,14 @@ final class RemoteKeys {
         return keys;
     }
 
+    /** keycode -> target from the "double:" entries: a second press within DOUBLE_MS opens it instead of the tap. */
+    static Map<Integer, String> parseDoubleAppKeys(Iterable<String> entries) {
+        return parseAppKeys(prefixed(entries, "double:"), KeyEvent::keyCodeFromString);
+    }
+
+    /** How long after a release a second press of the same button still counts as a double press. */
+    static final long DOUBLE_MS = 350;
+
     /** keycode -> package from the "hold:" entries; the rest of each entry reads as it does in parseAppKeys. */
     static Map<Integer, String> parseHoldAppKeys(String[] entries) {
         return parseHoldAppKeys(Arrays.asList(entries), KeyEvent::keyCodeFromString);

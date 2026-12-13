@@ -64,6 +64,11 @@ public class HomeKeyService extends AccessibilityService {
     private Map<Integer, String> appKeys = Collections.emptyMap();
     private Map<Integer, String> appScancodes = Collections.emptyMap();
     private Map<Integer, String> holdAppKeys = Collections.emptyMap();
+    /** app_keys "double:" entries: keycode -> what a double press opens; the tap waits DOUBLE_MS for a second press. */
+    private Map<Integer, String> doubleAppKeys = Collections.emptyMap();
+    private final Handler doubleHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingTap;
+    private int pendingTapKey;
     private Map<Integer, String> holdAppScancodes = Collections.emptyMap();
 
     /** Waits for the user to unlock when Android binds this service at boot; null once the config is read. */
@@ -206,6 +211,7 @@ public class HomeKeyService extends AccessibilityService {
         consumeVolumeKeys = config.consumeVolumeKeys;
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
         appScancodes = RemoteKeys.parseAppScancodes(config.appKeys);
+        doubleAppKeys = RemoteKeys.parseDoubleAppKeys(config.appKeys);
         RemoteKeys.applyKeyFilter(this, config.keyFilter);
         homeLongPressHome = config.homeLongPressHome;
         frontAppKeys = RemoteKeys.parseFrontAppKeys(config.appKeys);
@@ -290,6 +296,7 @@ public class HomeKeyService extends AccessibilityService {
             powerOnUntil = 0;
         }
         if (consumeVolumeKeys && VolumeKeys.handle(this, event)) return true;
+        if (handleDoublePress(event)) return true;
         // A scancode entry is more specific than any keycode, so it goes first.
         if (RemoteKeys.handle(this, event, inFront(appScancodes, frontAppScancodes, event.getScanCode()),
                 holdAppScancodes.get(event.getScanCode()))) return true;
@@ -331,6 +338,32 @@ public class HomeKeyService extends AccessibilityService {
         }
         if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
+        return true;
+    }
+
+    /**
+     * A key with a "double:" app_keys entry: its tap target opens DOUBLE_MS after the release unless a second press
+     * comes first, which opens the double target instead. Both presses are consumed. False for any other key.
+     */
+    private boolean handleDoublePress(KeyEvent event) {
+        int code = event.getKeyCode();
+        String twice = doubleAppKeys.get(code);
+        if (twice == null) return false;
+        if (event.getAction() != KeyEvent.ACTION_UP || event.isCanceled()) return true;
+        if (pendingTap != null && pendingTapKey == code) {
+            doubleHandler.removeCallbacks(pendingTap);
+            pendingTap = null;
+            RemoteKeys.launch(this, twice);
+            return true;
+        }
+        if (pendingTap != null) doubleHandler.removeCallbacks(pendingTap);
+        String tap = appKeys.get(code);
+        pendingTapKey = code;
+        pendingTap = () -> {
+            pendingTap = null;
+            if (tap != null) RemoteKeys.launch(this, tap);
+        };
+        doubleHandler.postDelayed(pendingTap, RemoteKeys.DOUBLE_MS);
         return true;
     }
 
