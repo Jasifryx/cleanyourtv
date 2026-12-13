@@ -124,8 +124,8 @@ public class NightService extends Service {
         String host = Prefs.host(p), id = Prefs.setId(p);
         boolean ok = true;
         String picture = Prefs.picture(p, night);
-        if (!picture.isEmpty()) ok = Lg.ok(Lg.send(host, "dx " + id + " " + picture));
-        if (ok) ok = Lg.ok(Lg.send(host, "kf " + id + " " + Lg.hex(Prefs.volume(p, night))));
+        if (!picture.isEmpty()) ok = Lg.ok(Display.send(c, "dx " + id + " " + picture));
+        if (ok) ok = Lg.ok(Display.send(c, "kf " + id + " " + Lg.hex(Prefs.volume(p, night))));
         String when = DateFormat.getTimeInstance(DateFormat.SHORT).format(new Date());
         if (ok) {
             p.edit().putString(Prefs.LAST, (night ? "Night" : "Day") + " settings sent at " + when).apply();

@@ -26,7 +26,7 @@ final class Lg {
             int c;
             while ((c = in.read()) != -1) {
                 sb.append((char) c);
-                if (c == 'x') break;
+                if (c == 'x' && sb.length() > 1) break; // the reply to dx also starts with x
             }
             return sb.toString().trim();
         } catch (Exception e) {

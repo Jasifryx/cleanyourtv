@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
             case 5:
                 final boolean night = row == 3;
                 worker.execute(() -> {
-                    String code = Lg.data(Lg.send(Prefs.host(p), "dx " + Prefs.setId(p) + " ff"));
+                    String code = Lg.data(Display.send(this, "dx " + Prefs.setId(p) + " ff"));
                     if (code != null) p.edit().putString(night ? Prefs.NIGHT_PICTURE : Prefs.DAY_PICTURE, code).apply();
                     runOnUiThread(() -> { if (code == null) displayNow = " did not answer."; refresh(); });
                 });
@@ -169,8 +169,8 @@ public class MainActivity extends Activity {
 
     private void readDisplayNow() {
         String host = Prefs.host(p), id = Prefs.setId(p);
-        String pic = Lg.data(Lg.send(host, "dx " + id + " ff"));
-        String vol = Lg.data(Lg.send(host, "kf " + id + " ff"));
+        String pic = Lg.data(Display.send(this, "dx " + id + " ff"));
+        String vol = Lg.data(Display.send(this, "kf " + id + " ff"));
         String now;
         if (pic == null && vol == null) now = " did not answer (off?).";
         else now = ": picture code " + pic + ", volume "
