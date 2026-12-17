@@ -62,6 +62,8 @@ public final class WeatherActivity extends Activity {
         setContentView(R.layout.activity_weather);
         place = getSharedPreferences(PREFS, MODE_PRIVATE);
         options = getSharedPreferences("options", MODE_PRIVATE);
+        String chess = getIntent().getStringExtra("chess");
+        if (chess != null) options.edit().putString("chess", chess.trim()).apply();
         readOptions();
         root = findViewById(R.id.root);
         content = findViewById(R.id.content);
