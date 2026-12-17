@@ -56,7 +56,7 @@ public final class GlanceDream extends DreamService {
     private final Random random = new Random();
     private final List<String> photos = new ArrayList<>();
     private int photoAt;
-    private FrameLayout root;
+    private FrameLayout root, photoLayer;
     private ImageView back, front;
     private LinearLayout block;
     private TextView music, weather, chess;
@@ -70,8 +70,11 @@ public final class GlanceDream extends DreamService {
         root.setBackground(Forecast.backdrop(2, false));
         back = photoView();
         front = photoView();
-        root.addView(back);
-        root.addView(front);
+        photoLayer = new FrameLayout(this);
+        photoLayer.addView(back);
+        photoLayer.addView(front);
+        root.addView(photoLayer, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
         View shade = new View(this);
         shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
                 new int[] {0xB3000000, 0x00000000}));
@@ -160,10 +163,7 @@ public final class GlanceDream extends DreamService {
         back = old;
         front.setImageBitmap(b);
         front.setAlpha(0f);
-        front.bringToFront();
-        for (int i = 0; i < root.getChildCount(); i++) {
-            if (root.getChildAt(i) != front && root.getChildAt(i) != back) root.getChildAt(i).bringToFront();
-        }
+        front.bringToFront();   // inside the photo layer only: the shade and the text stay above it
         front.animate().alpha(1f).setDuration(2_000).start();
     }
 
