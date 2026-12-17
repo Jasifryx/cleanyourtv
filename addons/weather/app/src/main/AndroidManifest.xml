@@ -6,6 +6,9 @@
 
     <!-- The only permission: Open-Meteo, for the place search, the weather and the air quality. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Weather Glance's backdrop: the Photo Prints add-on's photos, when it is installed (same signing key). -->
+    <uses-permission android:name="io.github.shivamsingh262.photoprints.READ_PHOTOS" />
+    <queries><package android:name="io.github.shivamsingh262.photoprints" /></queries>
 
     <application
         android:allowBackup="false"

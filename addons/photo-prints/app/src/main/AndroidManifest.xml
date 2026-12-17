@@ -4,6 +4,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Other screensavers signed with the same key may read the photos (PhotoProvider). -->
+    <permission android:name="io.github.shivamsingh262.photoprints.READ_PHOTOS" android:protectionLevel="signature" />
+
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
@@ -41,5 +44,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+        <provider android:name=".PhotoProvider" android:authorities="io.github.shivamsingh262.photoprints.photos"
+            android:exported="true" android:readPermission="io.github.shivamsingh262.photoprints.READ_PHOTOS" />
     </application>
 </manifest>
